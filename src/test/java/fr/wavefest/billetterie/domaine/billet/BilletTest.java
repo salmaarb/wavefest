@@ -24,16 +24,27 @@ class BilletTest {
 
     // ---------- R5 : changement de nom gratuit jusqu'à J-7 ----------
 
-    @Disabled("TP3 R5")
     @Test
     void R5_changement_de_nom_accepte_avant_J_moins_7() {
-        // TODO TP3 R5 : à J-8, le titulaire devient BOB
+        //Given
+        var billet = unPass3JoursAchete149Euros();
+        var maintenant = DATES.ouverture().minus(Duration.ofDays(8));
+        //When
+        billet.changerTitulaire(BOB, maintenant, DATES);
+        //Then
+        assertThat(billet.titulaire()).isEqualTo(BOB);
     }
 
-    @Disabled("TP3 R5")
     @Test
     void R5_changement_de_nom_refuse_a_partir_de_J_moins_7() {
-        // TODO TP3 R5 : à J-7 pile, ChangementDeNomHorsDelaiException et le titulaire reste ALICE
+        //Given
+        var billet = unPass3JoursAchete149Euros();
+        var maintenant = DATES.limiteChangementDeNom();
+        //When / Then
+        assertThatThrownBy(() -> billet.changerTitulaire(BOB, maintenant, DATES))
+            .isInstanceOf(ChangementDeNomHorsDelaiException.class);
+        //Then
+        assertThat(billet.titulaire()).isEqualTo(ALICE);
     }
 
     // ---------- R6 : revente plafonnée, commission 5 % ----------

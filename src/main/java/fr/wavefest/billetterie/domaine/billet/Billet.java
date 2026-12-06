@@ -46,7 +46,10 @@ public class Billet extends RacineAgregat {
     /** R5 : changement de nom gratuit jusqu'à J-7 (réponse de l'expert métier : refusé ensuite). */
     public void changerTitulaire(Titulaire nouveau, Instant maintenant, DatesFestival dates) {
         exigerStatut(StatutBillet.VALIDE);
-        // TODO TP3 R5 : refuser le changement à partir de J-7 (ChangementDeNomHorsDelaiException)
+        if (!maintenant.isBefore(dates.limiteChangementDeNom())){
+            throw new ChangementDeNomHorsDelaiException(id);
+        }
+
         this.titulaire = Objects.requireNonNull(nouveau);
     }
 
