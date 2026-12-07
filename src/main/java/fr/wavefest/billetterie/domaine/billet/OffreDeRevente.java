@@ -11,6 +11,8 @@ public record OffreDeRevente(BilletId billet, Montant prix, Montant commission, 
     /** R6 : la commission de WaveFest est de 5 % du prix de revente ; le vendeur touche le reste. */
     public static OffreDeRevente pour(BilletId billet, Montant prix) {
         // TODO TP3 R6 : calculer la commission (5 %) et le net vendeur
-        throw new UnsupportedOperationException("TODO TP3 R6");
+        Montant commission = prix.pourcentage(COMMISSION_PCT);
+        Montant netVendeur = prix.soustraire(commission);
+        return new OffreDeRevente(billet, prix, commission, netVendeur);
     }
 }

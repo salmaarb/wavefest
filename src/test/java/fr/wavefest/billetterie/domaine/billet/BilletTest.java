@@ -13,6 +13,7 @@ import java.time.Instant;
 import static fr.wavefest.support.Fixtures.ALICE;
 import static fr.wavefest.support.Fixtures.BOB;
 import static fr.wavefest.support.Fixtures.DATES;
+import static fr.wavefest.support.Fixtures.MAINTENANT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -38,21 +39,41 @@ class BilletTest {
 
     // ---------- R6 : revente plafonnée, commission 5 % ----------
 
-    @Disabled("TP3 R6")
     @Test
     void R6_revente_refusee_au_dessus_du_prix_d_achat() {
-        // TODO TP3 R6 : revendre à 150 € un billet payé 149 € lève PrixDeReventeTropEleveException
+        // Given
+        var billet = unPass3JoursAchete149Euros();
+        // When / Then
+        assertThatThrownBy(() ->billet.mettreEnRevente(Montant.euros(150)))
+            .isInstanceOf(PrixDeReventeTropEleveException.class);
+        // Then
+        assertThat(billet.statut()).isEqualTo(StatutBillet.VALIDE);
     }
 
-    @Disabled("TP3 R6")
     @Test
     void R6_revente_au_prix_d_achat_commission_de_5_pourcents() {
-        // TODO TP3 R6 : à 149 €, commission 7,45 €, net vendeur 141,55 €, billet EN_REVENTE
+        //Given
+        var billet = unPass3JoursAchete149Euros();
+        //When
+        var offre = billet.mettreEnRevente(Montant.euros(149));
+
+        // Then
+        assertThat(offre.commission()).isEqualTo(Montant.euros("7.45"));
+        assertThat(offre.netVendeur()).isEqualTo(Montant.euros("141.55"));
+        assertThat(billet.statut()).isEqualTo(StatutBillet.EN_REVENTE);
     }
 
-    @Disabled("TP3 R6")
     @Test
     void R6_apres_revente_le_billet_change_de_titulaire() {
-        // TODO TP3 R6 : conclureRevente(BOB) : titulaire BOB, prix de référence = prix de revente, événement BilletRevendu
+        //Given
+        var billet = unPass3JoursAchete149Euros();
+        billet.mettreEnRevente((Montant.euros(120)));
+        //When
+        billet.conclureRevente(BOB, MAINTENANT);
+        //Then
+        assertThat(billet.titulaire()).isEqualTo(BOB);
+        assertThat(billet.prixPaye()).isEqualTo(Montant.euros(120));
+        assertThat(billet.evenements()).hasAtLeastOneElementOfType(BilletRevendu.class);
+
     }
 }

@@ -53,8 +53,12 @@ public class Billet extends RacineAgregat {
     /** R6 : mise en revente sur la bourse officielle, prix plafonné au prix d'achat. */
     public OffreDeRevente mettreEnRevente(Montant prixDemande) {
         exigerStatut(StatutBillet.VALIDE);
-        // TODO TP3 R6 : refuser un prix supérieur au prix payé, créer l'offre, passer EN_REVENTE
-        throw new UnsupportedOperationException("TODO TP3 R6");
+        if (prixDemande.estSuperieurA(prixPaye)){
+            throw new PrixDeReventeTropEleveException(id,prixDemande,prixPaye);
+        }
+        offreEnCours = OffreDeRevente.pour(id,prixDemande);
+        statut=StatutBillet.EN_REVENTE;
+        return offreEnCours;
     }
 
     /** Un acquéreur a payé : le billet change de titulaire et de prix de référence. */
