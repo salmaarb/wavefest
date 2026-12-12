@@ -71,14 +71,22 @@ public class Commande extends RacineAgregat {
 
     /** R4 : vrai si la commande est encore en cours alors que le délai de paiement est écoulé. */
     public boolean estExpireeA(Instant maintenant) {
-        // TODO TP3 R4 : en cours ET 15 minutes écoulées depuis l'ouverture
-        throw new UnsupportedOperationException("TODO TP3 R4");
+        // R4 Fait
+        Instant time;
+        time = ouverteLe.plus(DELAI_DE_PAIEMENT); 
+        if (statut == StatutCommande.EN_COURS && (maintenant.isAfter(time) || maintenant.equals(time))) {
+            return true;
+        }
+        return false;
     }
 
     /** À appeler AVANT de solliciter le PSP : on ne fait pas payer une commande expirée ou vide. */
     public void verifierPayableA(Instant maintenant) {
         exigerStatut(StatutCommande.EN_COURS);
-        // TODO TP3 R4 : refuser le paiement d'une commande expirée (CommandeExpireeException)
+        //R4 Fait 
+        if (estExpireeA(maintenant)) {
+            throw new CommandeExpireeException(id);
+        }
         if (lignes.isEmpty()) {
             throw new ExceptionMetier("Impossible de payer une commande vide");
         }
@@ -98,7 +106,12 @@ public class Commande extends RacineAgregat {
 
     /** R4 : la commande expire ; l'événement porte les lignes pour que l'on puisse libérer les quotas. */
     public void expirer(Instant maintenant) {
-        // TODO TP3 R4 : vérifier l'expiration, passer au statut EXPIREE, enregistrer CommandeExpiree
+        // R4 Fait
+        if (!estExpireeA(maintenant)) {
+            return;
+        }
+        statut = StatutCommande.EXPIREE;
+        enregistrer(new CommandeExpiree(id, List.copyOf(lignes), maintenant));
     }
 
     private void exigerStatut(StatutCommande attendu) {
