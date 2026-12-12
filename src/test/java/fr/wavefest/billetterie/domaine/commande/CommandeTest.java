@@ -28,11 +28,17 @@ class CommandeTest {
                 .isInstanceOf(LimiteDeBilletsDepasseeException.class);
         assertThat(commande.nombreDeBillets()).isEqualTo(4);
     }
-
-    @Disabled("TP3 R1")
+    
     @Test
     void R1_accepte_exactement_6_billets() {
-        // TODO TP3 R1 : Given une commande vide, When on ajoute 6 billets, Then elle contient 6 billets
+        // Given
+        Commande commande = uneCommandeOuverteA(MAINTENANT);
+
+        // When
+        commande.ajouterBillets(Formule.troisJours(), tranche(6, 149));
+
+        // Then
+        assertThat(commande.nombreDeBillets()).isEqualTo(6);
     }
 
     @Test
@@ -45,22 +51,38 @@ class CommandeTest {
 
     // ---------- R4 : 15 minutes pour payer ----------
 
-    @Disabled("TP3 R4")
     @Test
     void R4_une_commande_non_payee_expire_apres_15_minutes() {
-        // TODO TP3 R4 : pas expirée à 14 min 59 s, expirée à 15 min
+    // Given
+    Commande commande = uneCommandeOuverteA(MAINTENANT);
+
+    // When / Then
+    assertThat(commande.estExpireeA(MAINTENANT.plus(Duration.ofMinutes(14)).plusSeconds(59))).isFalse();
+    assertThat(commande.estExpireeA(MAINTENANT.plus(Duration.ofMinutes(15)))).isTrue();
     }
 
-    @Disabled("TP3 R4")
     @Test
     void R4_on_ne_peut_pas_payer_une_commande_expiree() {
-        // TODO TP3 R4 : confirmerPaiement 16 minutes après l'ouverture lève CommandeExpireeException
+    // Given
+    Commande commande = uneCommandeOuverteA(MAINTENANT);
+    commande.ajouterBillets(Formule.troisJours(), tranche(2, 149));
+
+    // When / Then
+    assertThatThrownBy(() -> commande.confirmerPaiement(MAINTENANT.plus(Duration.ofMinutes(16)))).isInstanceOf(CommandeExpireeException.class);
     }
 
-    @Disabled("TP3 R4")
     @Test
     void R4_l_expiration_publie_CommandeExpiree() {
-        // TODO TP3 R4 : expirer() passe la commande EXPIREE et enregistre CommandeExpiree
+        // Given
+        Commande commande = uneCommandeOuverteA(MAINTENANT);
+        commande.ajouterBillets(Formule.troisJours(), tranche(2, 149));
+
+        // When
+        commande.expirer(MAINTENANT.plus(Duration.ofMinutes(15)));
+
+        // Then
+        assertThat(commande.statut()).isEqualTo(StatutCommande.EXPIREE);
+        assertThat(commande.evenements()).hasOnlyElementsOfType(CommandeExpiree.class);
     }
 
     // ---------- Paiement ----------
