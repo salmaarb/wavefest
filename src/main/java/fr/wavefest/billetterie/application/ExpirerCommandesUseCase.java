@@ -6,6 +6,8 @@ import fr.wavefest.billetterie.application.ports.Horloge;
 import fr.wavefest.billetterie.application.ports.PublicateurEvenements;
 import fr.wavefest.billetterie.domaine.commande.Commande;
 import fr.wavefest.billetterie.domaine.commande.LigneCommande;
+import fr.wavefest.billetterie.domaine.commun.Quantite;
+import fr.wavefest.billetterie.domaine.offre.CodeVague;
 import fr.wavefest.billetterie.domaine.offre.GrilleTarifaire;
 
 import java.time.Instant;
@@ -32,7 +34,40 @@ public class ExpirerCommandesUseCase {
 
     /** @return le nombre de commandes expirées. */
     public int executer() {
-        // TODO TP3 R4 : faire expirer les commandes concernées et libérer leurs places
-        throw new UnsupportedOperationException("TODO TP3 R4");
+        // TODO TP3 R4 : faire expirer les commandes concernées et libérer leurs places => Fini
+        
+        Instant maintenant = horloge.maintenant();
+        //récupere le list de commande en cours
+        List<Commande> listCommandes = commandes.enCoursOuvertesAvant(maintenant);
+        // grill tarifaire courante
+        GrilleTarifaire grille = grilles.courante();
+        //compteur de nombre expirées
+        int nombre = 0; 
+        
+        for(Commande c : listCommandes){
+            if(c.estExpireeA(maintenant)) {
+                // changer létat en EXPIREE
+                c.expirer(maintenant);
+
+
+                //liberer les places de chaque ligne
+                for( LigneCommande ligne : c.lignes()) {
+                    CodeVague code = ligne.vague();
+                    Quantite quantite = ligne.quantite();
+                    // libérer les quotas
+                    grille.liberer(code,quantite);
+                }
+    
+                // enregistrer la commande
+                commandes.enregistrer(c);
+                // publier cet évenement
+                publicateur.publier(c.extraireEvenements());
+                nombre ++;
+            }            
+        } 
+        // enregistrer la grille 
+        grilles.enregistrer(grille);
+        return nombre;
+        // throw new UnsupportedOperationException("TODO TP3 R4");
     }
 }
