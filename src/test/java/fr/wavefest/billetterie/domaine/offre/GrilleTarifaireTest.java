@@ -36,15 +36,27 @@ class GrilleTarifaireTest {
     assertThat(active.code()).isEqualTo(CodeVague.REGULAR);
     }
 
-    @Disabled("TP3 R3")
     @Test
     void R3_quota_epuise_la_vente_bascule_sur_la_vague_suivante() {
-        // TODO TP3 R3 : EARLY a 10 places ; on en vend 8 puis on en demande 4 : 2 en EARLY + 2 en REGULAR
-    }
+    GrilleTarifaire grille = Fixtures.grilleStandard();
+    grille.reserver(TypePass.PASS_3_JOURS, Quantite.de(8), MAINTENANT);
 
-    @Disabled("TP3 R3")
+    List<Tranche> tranches = grille.reserver(TypePass.PASS_3_JOURS, Quantite.de(4), MAINTENANT);
+
+    assertThat(tranches).containsExactly(
+            new Tranche(CodeVague.EARLY, Quantite.de(2), Montant.euros(149)),
+            new Tranche(CodeVague.REGULAR, Quantite.de(2), Montant.euros(169)));
+    assertThat(grille.vague(CodeVague.EARLY).placesRestantes()).isZero();
+    assertThat(grille.vague(CodeVague.REGULAR).placesRestantes()).isEqualTo(18);    }
+
     @Test
     void R3_sans_assez_de_places_rien_n_est_reserve() {
-        // TODO TP3 R3 : demander plus que le total disponible lève PlusDePlacesException et ne consomme rien
-    }
+    GrilleTarifaire grille = Fixtures.grilleStandard();
+
+    assertThatThrownBy(() -> grille.reserver(TypePass.PASS_3_JOURS, Quantite.de(1031), MAINTENANT))
+            .isInstanceOf(PlusDePlacesException.class);
+
+    assertThat(grille.vague(CodeVague.EARLY).placesRestantes()).isEqualTo(10);
+    assertThat(grille.vague(CodeVague.REGULAR).placesRestantes()).isEqualTo(20);
+    assertThat(grille.vague(CodeVague.LAST_MINUTE).placesRestantes()).isEqualTo(1000);    }
 }

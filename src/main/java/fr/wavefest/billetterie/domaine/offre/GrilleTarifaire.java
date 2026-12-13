@@ -39,11 +39,32 @@ public class GrilleTarifaire {
      * Tout ou rien : si le festival n'a pas assez de places, rien n'est réservé.
      */
     public List<Tranche> reserver(TypePass type, Quantite quantite, Instant maintenant) {
-        // TODO TP3 R2/R3 : découper la quantité en tranches, vague par vague, puis consommer les quotas
-        throw new UnsupportedOperationException("TODO TP3 R2/R3");
+    //découper la demande vague par vague sans rien consommer
+    List<Tranche> tranches = new ArrayList<>();
+    int restant = quantite.valeur();
+    for (Vague vague : vagues) {
+        if (restant == 0) {
+            break;
+        }
+        if (!vague.estOuverteA(maintenant)) {
+            continue;
+        }
+        int prises = Math.min(restant, vague.placesRestantes());
+        tranches.add(new Tranche(vague.code(), Quantite.de(prises), vague.prix(type)));
+        restant -= prises;
     }
 
-    /** Remet des places dans le quota de leur vague (commande expirée, annulation...). */
+    // s'il manque des places, on refuse avant d'avoir touché aux quotas
+    if (restant > 0) {
+        throw new PlusDePlacesException(quantite.valeur(), quantite.valeur() - restant);
+    }
+
+    //  maintenant qu'on est sur, on vend vraiment
+    tranches.forEach(t -> vague(t.vague()).vendre(t.quantite().valeur()));
+    return tranches;
+    }
+
+    //on remet des places dans le quota de leur vague  
     public void liberer(List<Tranche> tranches) {
         tranches.forEach(t -> vague(t.vague()).liberer(t.quantite().valeur()));
     }
