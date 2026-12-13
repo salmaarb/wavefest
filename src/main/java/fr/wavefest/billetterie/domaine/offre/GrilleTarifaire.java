@@ -28,8 +28,9 @@ public class GrilleTarifaire {
 
     /** La première vague ouverte à cet instant, s'il y en a une. */
     public Optional<Vague> vagueActive(Instant maintenant) {
-        // TODO TP3 R2 : renvoyer la première vague ouverte à cet instant
-        throw new UnsupportedOperationException("TODO TP3 R2");
+        return vagues.stream()
+            .filter(vague -> vague.estOuverteA(maintenant))
+            .findFirst();
     }
 
     /**

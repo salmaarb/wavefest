@@ -16,16 +16,24 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class GrilleTarifaireTest {
 
-    @Disabled("TP3 R2")
     @Test
     void R2_le_prix_est_celui_de_la_vague_active() {
-        // TODO TP3 R2 : en janvier, un pass 3 jours coûte 149 € (EARLY)
+    GrilleTarifaire grille = Fixtures.grilleStandard();
+
+    Vague active = grille.vagueActive(MAINTENANT).orElseThrow();
+
+    assertThat(active.code()).isEqualTo(CodeVague.EARLY);
+    assertThat(active.prix(TypePass.PASS_3_JOURS)).isEqualTo(Montant.euros(149));
     }
 
-    @Disabled("TP3 R2")
     @Test
     void R2_apres_sa_date_de_fin_la_vague_suivante_s_applique() {
-        // TODO TP3 R2 : le lendemain de FIN_EARLY, la vague active est REGULAR
+    GrilleTarifaire grille = Fixtures.grilleStandard();
+    var lendemainDeFinEarly = FIN_EARLY.plus(Duration.ofDays(1));
+
+    Vague active = grille.vagueActive(lendemainDeFinEarly).orElseThrow();
+
+    assertThat(active.code()).isEqualTo(CodeVague.REGULAR);
     }
 
     @Disabled("TP3 R3")
