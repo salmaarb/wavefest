@@ -29,7 +29,10 @@ public class GrilleTarifaire {
     /** La première vague ouverte à cet instant, s'il y en a une. */
     public Optional<Vague> vagueActive(Instant maintenant) {
         // TODO TP3 R2 : renvoyer la première vague ouverte à cet instant
-        throw new UnsupportedOperationException("TODO TP3 R2");
+        // throw new UnsupportedOperationException("TODO TP3 R2");
+         return vagues.stream()
+            .filter(v -> v.estOuverteA(maintenant))
+            .findFirst();
     }
 
     /**
@@ -39,7 +42,11 @@ public class GrilleTarifaire {
      */
     public List<Tranche> reserver(TypePass type, Quantite quantite, Instant maintenant) {
         // TODO TP3 R2/R3 : découper la quantité en tranches, vague par vague, puis consommer les quotas
-        throw new UnsupportedOperationException("TODO TP3 R2/R3");
+        // throw new UnsupportedOperationException("TODO TP3 R2/R3");
+         Vague vague = vagueActive(maintenant)
+            .orElseThrow(() -> new ExceptionMetier("Aucune vague ouverte"));
+        vague.vendre(quantite.valeur());
+        return List.of(new Tranche(vague.code(), quantite, vague.prix(type)));
     }
 
     /** Remet des places dans le quota de leur vague (commande expirée, annulation...). */

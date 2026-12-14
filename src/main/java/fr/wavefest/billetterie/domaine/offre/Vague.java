@@ -35,7 +35,8 @@ public class Vague {
 
     public boolean estOuverteA(Instant maintenant) {
         // TODO TP3 R2/R3 : ouverte si la date de fin n'est pas passée ET s'il reste des places
-        throw new UnsupportedOperationException("TODO TP3 R2/R3");
+        // throw new UnsupportedOperationException("TODO TP3 R2/R3");
+        return maintenant.isBefore(finDeVente) && placesRestantes() > 0;
     }
 
     public int placesRestantes() {
